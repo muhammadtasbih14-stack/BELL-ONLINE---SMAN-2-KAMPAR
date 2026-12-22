@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bel Sekolah Otomatis &amp; Pengumuman Suara - SMA NEGERI 2 KAMPAR</title>
+  <link id="schoolFavicon" rel="icon" type="image/png" href="logo.png">
   <style>
     /* ==========================================================================
        DESIGN TOKENS & TEMA (DEFAULT: DARK MODE, MENDUKUNG LIGHT MODE)
@@ -223,6 +224,14 @@
       align-items: center;
       gap: 0.55rem;
       flex-wrap: wrap;
+    }
+
+    .school-logo-img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
     }
 
     .school-name {
@@ -1610,6 +1619,101 @@
         flex: 1 1 auto;
       }
     }
+
+    /* ==========================================================================
+       INDIKATOR STATUS STATIS & MODE TAMPILAN PUBLIK (OPSI 1: BERSIH, READ-ONLY)
+       ========================================================================== */
+    .status-pill-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.18rem 0.52rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-pill-inline.on {
+      background: var(--tag-next-bg);
+      color: var(--tag-next-text);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .status-pill-inline.off {
+      background: var(--tag-passed-bg);
+      color: var(--tag-passed-text);
+      border-color: var(--border-color);
+    }
+
+    body.public-readonly .main-container {
+      grid-template-columns: 1fr;
+      max-width: 1180px;
+    }
+
+    body.public-readonly .header-actions-grid,
+    body.public-readonly section[aria-label="Pengumuman Instan"],
+    body.public-readonly section[aria-label="Pustaka Ringtone Internal"],
+    body.public-readonly section[aria-label="Cadangan dan Pemulihan Data"] {
+      display: none !important;
+    }
+
+    body.public-readonly .schedule-table th.col-actions {
+      width: 92px;
+    }
+
+    /* Jika ingin menyembunyikan kolom Aksi Cepat sepenuhnya pada tampilan publik,
+       hapus komentar 3 baris berikut:
+    body.public-readonly .schedule-table th.col-actions,
+    body.public-readonly .schedule-table td.col-actions { display: none !important; }
+    */
+
+    body.public-readonly .sidebar-stack {
+      display: block;
+    }
+
+    body.public-readonly section[aria-label="Pengaturan Suara TTS dan Nada"] .card-body {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    body.public-readonly section[aria-label="Pengaturan Suara TTS dan Nada"] .card-body > div:first-child {
+      grid-column: 1 / -1;
+      margin-bottom: 0 !important;
+    }
+
+    body.public-readonly section[aria-label="Pengaturan Suara TTS dan Nada"] .form-group {
+      margin-bottom: 0;
+    }
+
+    body.public-readonly section[aria-label="Pengaturan Suara TTS dan Nada"] input[type="range"] {
+      height: 36px;
+    }
+
+    body.public-readonly section[aria-label="Pengaturan Suara TTS dan Nada"] #btnTestVoice {
+      grid-column: 1 / -1;
+      max-width: 260px;
+      justify-self: end;
+    }
+
+    @media (max-width: 900px) {
+      body.public-readonly section[aria-label="Pengaturan Suara TTS dan Nada"] .card-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      body.public-readonly section[aria-label="Pengaturan Suara TTS dan Nada"] .card-body {
+        grid-template-columns: 1fr;
+      }
+      body.public-readonly section[aria-label="Pengaturan Suara TTS dan Nada"] #btnTestVoice {
+        max-width: 100%;
+        justify-self: stretch;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1627,6 +1731,7 @@
         </div>
 
         <div id="schoolNameDisplay" class="school-name-wrapper">
+          <img id="schoolLogoImg" src="logo.png" alt="Logo SMA Negeri 2 Kampar" class="school-logo-img" onerror="this.style.display='none'">
           <h1 id="schoolNameText" class="school-name">SMA NEGERI 2 KAMPAR</h1>
         </div>
 
@@ -1763,11 +1868,11 @@
         <table class="schedule-table">
           <thead>
             <tr>
-              <th style="width: 58px;">Aktif</th>
+              <th class="col-status" style="width: 78px;">Status</th>
               <th style="width: 105px;">Waktu</th>
               <th>Kegiatan, Hari Berlaku &amp; Teks Suara</th>
               <th style="width: 175px;">Nada / Ringtone</th>
-              <th style="width: 160px; text-align: right;">Aksi Cepat</th>
+              <th class="col-actions" style="width: 160px; text-align: right;">Aksi Cepat</th>
             </tr>
           </thead>
           <tbody id="scheduleTableBody"></tbody>
@@ -2050,6 +2155,7 @@
               <button id="btnSaveGasUrl" type="button" class="btn btn-dark btn-sm">Simpan &amp; Tes Koneksi</button>
               <button id="btnResetGasUrl" type="button" class="btn btn-outline btn-sm">Putuskan / Reset Override</button>
             </div>
+            <div id="gasUrlSourceHint" style="font-size:0.72rem; color:var(--text-muted); margin-top:0.45rem;"></div>
           </div>
         </div>
 
@@ -2321,9 +2427,12 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <footer class="app-footer">
-    Bel Sekolah Otomatis Hybrid Cloud &amp; Offline &bull; <strong>SMA NEGERI 2 KAMPAR</strong> (NPSN 10400348 &bull; NSS 301 140 660 002) &bull;
+    Bel Sekolah Otomatis Hybrid Cloud &amp; Offline &bull; <strong id="footerSchoolName">SMA NEGERI 2 KAMPAR</strong> (<span id="footerSchoolIds">NPSN 10400348 &bull; NSS 301 140 660 002</span>) &bull;
     Sinkronisasi Google Sheets &amp; Drive dengan Cache Lokal Browser &bull; Tekan <strong>AKTIFKAN SISTEM BEL</strong> setiap pagi di laptop piket.
   </footer>
+
+  <!-- Konfigurasi eksternal (edit config.js untuk mengganti URL Web App di GitHub) -->
+  <script src="config.js"></script>
 
   <!-- ========================================================================
        LOGIKA JAVASCRIPT LENGKAP
@@ -2333,12 +2442,29 @@
       "use strict";
 
       /* ======================================================================
-         1. KONFIGURASI CLOUD (OPSIONAL: TEMPEL URL WEB APP APPS SCRIPT DI SINI)
+         1. KONFIGURASI CLOUD (DIBACA DARI FILE EKSTERNAL config.js)
          ====================================================================== */
-      // Jika URL Web App (/exec) ditempel di konstanta ini sebelum di-upload ke
-      // GitHub Pages / Cloudflare Pages, SEMUA perangkat otomatis terhubung
-      // tanpa perlu memasukkan URL secara manual.
-      const DEFAULT_GAS_URL = "";
+      // Atur URL Web App Google Apps Script (/exec), logo, dan parameter bawaan
+      // di file config.js agar tidak perlu mengubah file HTML saat update URL.
+      const EXTERNAL_CONFIG =
+        window.BEL_SEKOLAH_CONFIG && typeof window.BEL_SEKOLAH_CONFIG === "object"
+          ? window.BEL_SEKOLAH_CONFIG
+          : {};
+
+      const DEFAULT_GAS_URL = String(EXTERNAL_CONFIG.GAS_URL || "").trim();
+      const FORCE_CONFIG_URL = Boolean(EXTERNAL_CONFIG.FORCE_CONFIG_URL);
+      const DEFAULT_SCHOOL_NAME = String(EXTERNAL_CONFIG.SCHOOL_NAME || "SMA NEGERI 2 KAMPAR").trim() || "SMA NEGERI 2 KAMPAR";
+      const DEFAULT_NPSN = String(EXTERNAL_CONFIG.NPSN || "10400348").trim();
+      const DEFAULT_NSS = String(EXTERNAL_CONFIG.NSS || "301 140 660 002").trim();
+      const DEFAULT_LOGO_URL = EXTERNAL_CONFIG.LOGO_URL !== undefined ? String(EXTERNAL_CONFIG.LOGO_URL).trim() : "logo.png";
+      const DEFAULT_POLL_INTERVAL_MS =
+        EXTERNAL_CONFIG.POLL_INTERVAL_MS !== undefined && Number.isFinite(Number(EXTERNAL_CONFIG.POLL_INTERVAL_MS))
+          ? Math.max(0, Number(EXTERNAL_CONFIG.POLL_INTERVAL_MS))
+          : 25000;
+      const DEFAULT_THEME = EXTERNAL_CONFIG.DEFAULT_THEME === "light" ? "light" : "dark";
+      const DEFAULT_MAX_RINGTONE_MB = Number(EXTERNAL_CONFIG.MAX_CLOUD_RINGTONE_MB) > 0
+        ? Number(EXTERNAL_CONFIG.MAX_CLOUD_RINGTONE_MB)
+        : 3.5;
 
       const STORAGE_KEY = "bel_sekolah_sman2kampar_v1";
       const VOICE_KEY = "bel_sekolah_voice_device_v1";
@@ -2346,7 +2472,7 @@
       const GAS_OVERRIDE_KEY = "bel_sekolah_gas_url_override_v1";
       const SYNC_META_KEY = "bel_sekolah_sync_meta_v1";
       const SESSION_PIN_KEY = "bel_sekolah_admin_session_pin_v1";
-      const MAX_CLOUD_RINGTONE_BYTES = 3.5 * 1024 * 1024;
+      const MAX_CLOUD_RINGTONE_BYTES = DEFAULT_MAX_RINGTONE_MB * 1024 * 1024;
 
       const ALL_SCHOOL_DAYS = ["senin", "selasa", "rabu", "kamis", "jumat", "sabtu"];
 
@@ -2446,7 +2572,7 @@
          2. STATE APLIKASI, META SINKRONISASI & AUTH ADMIN
          ====================================================================== */
       let state = {
-        schoolName: "SMA NEGERI 2 KAMPAR",
+        schoolName: DEFAULT_SCHOOL_NAME,
         autoDay: true,
         activeProfile: "pbm_normal",
         selectedDayFilter: "senin",
@@ -2465,7 +2591,7 @@
         pendingSync: false,
         deviceId: "",
         deviceLabel: "",
-        pollIntervalMs: 25000,
+        pollIntervalMs: DEFAULT_POLL_INTERVAL_MS,
         lastPlayedAnnouncementId: ""
       };
 
@@ -2485,12 +2611,24 @@
       let lastTriggeredKey = "";
       let ringSequenceToken = 0;
 
+      function getGasUrlSource() {
+        if (!FORCE_CONFIG_URL) {
+          try {
+            const override = (localStorage.getItem(GAS_OVERRIDE_KEY) || "").trim();
+            if (override) return "override";
+          } catch (_) {}
+        }
+        return DEFAULT_GAS_URL ? "config" : "none";
+      }
+
       function getGasUrl() {
-        try {
-          const override = (localStorage.getItem(GAS_OVERRIDE_KEY) || "").trim();
-          if (override) return override;
-        } catch (_) {}
-        return String(DEFAULT_GAS_URL || "").trim();
+        if (!FORCE_CONFIG_URL) {
+          try {
+            const override = (localStorage.getItem(GAS_OVERRIDE_KEY) || "").trim();
+            if (override) return override;
+          } catch (_) {}
+        }
+        return DEFAULT_GAS_URL;
       }
 
       function isCloudConfigured() {
@@ -2535,6 +2673,9 @@
         } catch (_) {}
         if (!syncMeta.deviceId) {
           syncMeta.deviceId = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+        }
+        if (syncMeta.pollIntervalMs === undefined || syncMeta.pollIntervalMs === null || syncMeta.pollIntervalMs === "") {
+          syncMeta.pollIntervalMs = DEFAULT_POLL_INTERVAL_MS;
         }
         if (!syncMeta.deviceLabel) {
           syncMeta.deviceLabel = detectDefaultDeviceLabel();
@@ -2590,7 +2731,7 @@
             state = {
               ...state,
               ...parsed,
-              schoolName: parsed.schoolName || "SMA NEGERI 2 KAMPAR",
+              schoolName: parsed.schoolName || DEFAULT_SCHOOL_NAME,
               schedules: normalizeSchedulesObject(parsed.schedules || getDefaultSchedules())
             };
             if (!PROFILE_META.some((p) => p.id === state.activeProfile)) {
@@ -2651,6 +2792,7 @@
         adminSessionPin = "";
         try { sessionStorage.removeItem(SESSION_PIN_KEY); } catch (_) {}
         updateAuthUI();
+        renderProfileTabs();
         renderScheduleTable();
         if (!silent) showToast("Mode Kelola dikunci kembali.");
       }
@@ -2659,7 +2801,7 @@
          3. TEMA DARK / LIGHT
          ====================================================================== */
       function initTheme() {
-        let theme = "dark";
+        let theme = DEFAULT_THEME;
         try {
           const saved = localStorage.getItem(THEME_KEY);
           if (saved === "light" || saved === "dark") theme = saved;
@@ -3127,7 +3269,11 @@
           clearInterval(pollTimer);
           pollTimer = null;
         }
-        const interval = Number(syncMeta.pollIntervalMs || 25000);
+        const rawInterval = syncMeta.pollIntervalMs;
+        const interval =
+          rawInterval !== undefined && rawInterval !== null && rawInterval !== "" && Number.isFinite(Number(rawInterval))
+            ? Math.max(0, Number(rawInterval))
+            : DEFAULT_POLL_INTERVAL_MS;
         if (isCloudConfigured() && interval > 0) {
           pollTimer = setInterval(pollCloudLightweight, interval);
         }
@@ -3145,6 +3291,7 @@
         const broadcastHint = document.getElementById("broadcastHint");
 
         if (!isCloudConfigured()) {
+          document.body.classList.remove("public-readonly");
           lockPill.className = "status-pill pill-btn";
           lockPill.textContent = "☁ Hubungkan Cloud";
           lockPill.title = "Hubungkan ke Google Sheets & Apps Script";
@@ -3160,6 +3307,7 @@
         broadcastHint.textContent = "Siaran jarak jauh berbunyi otomatis pada perangkat piket yang berstatus Aktif.";
 
         if (isAdminUnlocked) {
+          document.body.classList.remove("public-readonly");
           lockPill.className = "status-pill pill-btn active";
           lockPill.textContent = "🔓 Admin";
           lockPill.title = "Mode Kelola aktif — klik untuk mengunci";
@@ -3167,6 +3315,7 @@
           schedBadge.style.display = "none";
           instantBadge.style.display = "none";
         } else {
+          document.body.classList.add("public-readonly");
           lockPill.className = "status-pill pill-btn";
           lockPill.textContent = "🔒 Terkunci";
           lockPill.title = "Masukkan PIN untuk membuka Mode Kelola";
@@ -3600,6 +3749,11 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "tab-btn" + (state.activeProfile === profile.id ? " active" : "");
+          btn.title = state.activeProfile === profile.id
+            ? `${profile.label} sedang aktif`
+            : (canMutate()
+              ? `Ubah mode aktif ke ${profile.label}`
+              : `Mode aktif sekolah — klik & masukkan PIN Admin untuk beralih ke ${profile.label}`);
           btn.innerHTML = `<span>${profile.label.replace("Mode ", "")}</span> <span class="tab-count">${count}</span>`;
 
           btn.addEventListener("click", () => {
@@ -3691,7 +3845,9 @@
             <tr>
               <td colspan="5">
                 <div class="empty-state">
-                  Belum ada jadwal bel pada filter hari/mode ini. Gunakan tombol <strong>+ Tambah Jadwal</strong>, <strong>Paste Massal</strong>, atau <strong>Salin Jadwal</strong>.
+                  ${editable
+                    ? 'Belum ada jadwal bel pada filter hari/mode ini. Gunakan tombol <strong>+ Tambah Jadwal</strong>, <strong>Paste Massal</strong>, atau <strong>Salin Jadwal</strong>.'
+                    : 'Belum ada jadwal bel pada filter hari/mode ini.'}
                 </div>
               </td>
             </tr>
@@ -3746,12 +3902,22 @@
             ? `<em style="color:var(--blue-400);">[Mode Hanya Putar Ringtone — Tanpa TTS]</em>`
             : escapeHtml(item.text);
 
+          const statusCellHtml = editable
+            ? `<label class="switch" title="Aktifkan / Nonaktifkan jadwal ini">
+                <input type="checkbox" class="toggle-item-cb" data-id="${escapeHtml(item.id)}" ${item.enabled ? "checked" : ""}>
+                <span class="slider"></span>
+              </label>`
+            : `<span class="status-pill-inline ${item.enabled ? "on" : "off"}">${item.enabled ? "Aktif" : "Nonaktif"}</span>`;
+
+          const actionButtonsHtml = editable
+            ? `<button type="button" class="btn btn-test btn-sm btn-row-test" data-id="${escapeHtml(item.id)}" title="Tes bunyikan jadwal ini di perangkat ini">▶ Tes</button>
+               <button type="button" class="btn btn-outline btn-sm btn-row-edit" data-id="${escapeHtml(item.id)}" title="Edit jadwal">Edit</button>
+               <button type="button" class="btn btn-danger-ghost btn-sm btn-row-delete" data-id="${escapeHtml(item.id)}" title="Hapus jadwal">Hapus</button>`
+            : `<button type="button" class="btn btn-test btn-sm btn-row-test" data-id="${escapeHtml(item.id)}" title="Tes putar jadwal ini secara lokal di perangkat ini">▶ Tes</button>`;
+
           tr.innerHTML = `
             <td>
-              <label class="switch" title="${editable ? "Aktifkan / Nonaktifkan jadwal ini" : "Kunci Admin aktif"}">
-                <input type="checkbox" class="toggle-item-cb" data-id="${escapeHtml(item.id)}" ${item.enabled ? "checked" : ""} ${editable ? "" : "disabled"}>
-                <span class="slider"></span>
-              </label>
+              ${statusCellHtml}
             </td>
             <td>
               <span class="time-badge">${escapeHtml(item.time)}</span>
@@ -3767,11 +3933,9 @@
                 ${escapeHtml(getChimeDisplayLabel(item.chime))}
               </span>
             </td>
-            <td>
+            <td class="col-actions">
               <div class="action-group">
-                <button type="button" class="btn btn-test btn-sm btn-row-test" data-id="${escapeHtml(item.id)}" title="Tes bunyikan jadwal ini">▶ Tes</button>
-                <button type="button" class="btn btn-outline btn-sm btn-row-edit" data-id="${escapeHtml(item.id)}" title="${editable ? "Edit jadwal" : "Buka PIN untuk edit"}">Edit</button>
-                <button type="button" class="btn btn-danger-ghost btn-sm btn-row-delete" data-id="${escapeHtml(item.id)}" title="${editable ? "Hapus jadwal" : "Buka PIN untuk hapus"}">Hapus</button>
+                ${actionButtonsHtml}
               </div>
             </td>
           `;
@@ -3980,8 +4144,35 @@
 
       function openAdminSettingsModal() {
         document.getElementById("inputDeviceLabel").value = syncMeta.deviceLabel || detectDefaultDeviceLabel();
-        document.getElementById("selectPollInterval").value = String(syncMeta.pollIntervalMs || 25000);
-        document.getElementById("inputGasUrlSetting").value = getGasUrl();
+        const savedInterval =
+          syncMeta.pollIntervalMs !== undefined && syncMeta.pollIntervalMs !== null && syncMeta.pollIntervalMs !== ""
+            ? String(syncMeta.pollIntervalMs)
+            : String(DEFAULT_POLL_INTERVAL_MS);
+        document.getElementById("selectPollInterval").value = savedInterval;
+
+        const urlInput = document.getElementById("inputGasUrlSetting");
+        const saveBtn = document.getElementById("btnSaveGasUrl");
+        const resetBtn = document.getElementById("btnResetGasUrl");
+        const sourceHint = document.getElementById("gasUrlSourceHint");
+        const source = getGasUrlSource();
+
+        urlInput.value = getGasUrl();
+        if (FORCE_CONFIG_URL && DEFAULT_GAS_URL) {
+          urlInput.disabled = true;
+          saveBtn.disabled = true;
+          resetBtn.disabled = true;
+          if (sourceHint) sourceHint.textContent = "Sumber aktif: config.js (dikunci oleh FORCE_CONFIG_URL: true).";
+        } else {
+          urlInput.disabled = false;
+          saveBtn.disabled = false;
+          resetBtn.disabled = false;
+          if (sourceHint) {
+            if (source === "config") sourceHint.textContent = "Sumber aktif: file config.js (default semua perangkat).";
+            else if (source === "override") sourceHint.textContent = "Sumber aktif: override lokal browser ini (klik Reset untuk kembali ke config.js).";
+            else sourceHint.textContent = "Sumber aktif: belum dikonfigurasi (isi config.js atau masukkan URL di atas).";
+          }
+        }
+
         document.getElementById("inputOldPin").value = "";
         document.getElementById("inputNewPin").value = "";
         document.getElementById("inputConfirmNewPin").value = "";
@@ -4260,6 +4451,7 @@
             pendingAdminAction = null;
             document.getElementById("pinLoginModal").classList.remove("open");
             updateAuthUI();
+            renderProfileTabs();
             renderScheduleTable();
             showToast("Mode Kelola aktif! Semua perubahan akan disinkronkan ke Google Sheets.");
             if (typeof nextAct === "function") nextAct();
@@ -4365,34 +4557,55 @@
         });
 
         document.getElementById("btnSaveGasUrl").addEventListener("click", async () => {
+          if (FORCE_CONFIG_URL && DEFAULT_GAS_URL) {
+            showToast("URL dikunci oleh FORCE_CONFIG_URL di file config.js.", "warning");
+            return;
+          }
           const url = document.getElementById("inputGasUrlSetting").value.trim();
           if (!url.startsWith("https://script.google.com/")) {
             showToast("URL harus diawali https://script.google.com/", "error");
             return;
           }
-          localStorage.setItem(GAS_OVERRIDE_KEY, url);
+          if (url === DEFAULT_GAS_URL) {
+            localStorage.removeItem(GAS_OVERRIDE_KEY);
+          } else {
+            localStorage.setItem(GAS_OVERRIDE_KEY, url);
+          }
           const ok = await pullFullFromCloud(true);
           if (ok) restartPollingLoop();
+          const sourceHint = document.getElementById("gasUrlSourceHint");
+          if (sourceHint) {
+            sourceHint.textContent = getGasUrlSource() === "config"
+              ? "Sumber aktif: file config.js (default semua perangkat)."
+              : "Sumber aktif: override lokal browser ini (klik Reset untuk kembali ke config.js).";
+          }
         });
 
         document.getElementById("btnResetGasUrl").addEventListener("click", () => {
           showConfirmDialog(
             "Reset Koneksi Override",
             DEFAULT_GAS_URL
-              ? "Perangkat ini akan kembali menggunakan URL Google Apps Script bawaan file HTML."
+              ? "Perangkat ini akan kembali menggunakan URL Google Apps Script dari file config.js."
               : "Perangkat ini akan diputuskan dari Google Sheets dan kembali ke Mode Lokal.",
-            () => {
+            async () => {
               localStorage.removeItem(GAS_OVERRIDE_KEY);
+              document.getElementById("adminSettingsModal").classList.remove("open");
               if (!DEFAULT_GAS_URL) {
                 lockAdminSession(true);
                 cloudStatus = "local";
+                restartPollingLoop();
+                updateAuthUI();
+                updateSyncStatusUI();
+                renderScheduleTable();
+                showToast("Konfigurasi URL override dihapus. Beralih ke Mode Lokal.");
+              } else {
+                updateAuthUI();
+                updateSyncStatusUI();
+                await pullFullFromCloud(true);
+                restartPollingLoop();
+                renderScheduleTable();
+                showToast("Kembali menggunakan URL dari file config.js.");
               }
-              document.getElementById("adminSettingsModal").classList.remove("open");
-              restartPollingLoop();
-              updateAuthUI();
-              updateSyncStatusUI();
-              renderScheduleTable();
-              showToast("Konfigurasi URL override dihapus.");
             }
           );
         });
@@ -4444,28 +4657,9 @@
           showToast("Pemutaran suara dihentikan.", "warning");
         });
 
-        // Auto Day Toggle
+        // Auto Day Toggle (di tampilan publik hanya mengubah filter lokal layar, tidak mengganggu bel/Cloud)
         document.getElementById("autoDayCheckbox").addEventListener("change", (e) => {
-          const checked = e.target.checked;
-          if (!canMutate()) {
-            e.target.checked = state.autoDay;
-            requireAdmin(() => {
-              state.autoDay = checked;
-              if (state.autoDay) {
-                const todayKey = getTodayDayKey(new Date());
-                state.selectedDayFilter = ALL_SCHOOL_DAYS.includes(todayKey) ? todayKey : "all";
-              }
-              saveState();
-              document.getElementById("autoDayCheckbox").checked = state.autoDay;
-              updateAutoDayHint();
-              renderDaySubTabs();
-              renderScheduleTable();
-              updateNextBellWidget(new Date());
-              cloudMutate({ action: "setSettings", settings: { autoDay: state.autoDay } });
-            });
-            return;
-          }
-          state.autoDay = checked;
+          state.autoDay = e.target.checked;
           if (state.autoDay) {
             const todayKey = getTodayDayKey(new Date());
             state.selectedDayFilter = ALL_SCHOOL_DAYS.includes(todayKey) ? todayKey : "all";
@@ -4475,7 +4669,7 @@
           renderDaySubTabs();
           renderScheduleTable();
           updateNextBellWidget(new Date());
-          if (isCloudConfigured()) {
+          if (isCloudConfigured() && canMutate()) {
             cloudMutate({ action: "setSettings", settings: { autoDay: state.autoDay } });
           }
         });
@@ -4618,20 +4812,18 @@
         document.getElementById("scheduleTableBody").addEventListener("click", (e) => {
           const btnTest = e.target.closest(".btn-row-test");
           if (btnTest) {
-            requireAdmin(() => {
-              const id = btnTest.getAttribute("data-id");
-              const item = (state.schedules[state.activeProfile] || []).find((i) => i.id === id);
-              if (item) {
-                if (!isSystemArmed) activateBellSystem();
-                triggerBellAnnouncement({
-                  title: item.title,
-                  chime: item.chime,
-                  text: item.text,
-                  playMode: item.playMode || "chime_tts",
-                  itemId: item.id
-                });
-              }
-            });
+            const id = btnTest.getAttribute("data-id");
+            const item = (state.schedules[state.activeProfile] || []).find((i) => i.id === id);
+            if (item) {
+              if (!isSystemArmed) activateBellSystem();
+              triggerBellAnnouncement({
+                title: item.title,
+                chime: item.chime,
+                text: item.text,
+                playMode: item.playMode || "chime_tts",
+                itemId: item.id
+              });
+            }
             return;
           }
 
@@ -4677,6 +4869,7 @@
         // Submit Form Tambah / Edit Jadwal
         document.getElementById("scheduleForm").addEventListener("submit", async (e) => {
           e.preventDefault();
+          if (!canMutate()) { requireAdmin(() => {}); return; }
           const editId = document.getElementById("editItemId").value;
           const time = document.getElementById("inputTime").value;
           const title = document.getElementById("inputTitle").value.trim();
@@ -4766,6 +4959,7 @@
         });
 
         document.getElementById("btnSavePasteModal").addEventListener("click", async () => {
+          if (!canMutate()) { requireAdmin(() => {}); return; }
           const parsedItems = parseBulkScheduleText(document.getElementById("pasteRawTextarea").value);
           const targetDays = getCheckedDays("pasteDaysGrid");
           const chime = document.getElementById("pasteChimeSelect").value;
@@ -4818,6 +5012,7 @@
 
         // Copy Jadwal
         document.getElementById("btnExecuteCopyModal").addEventListener("click", async () => {
+          if (!canMutate()) { requireAdmin(() => {}); return; }
           const srcProf = document.getElementById("copySourceProfile").value;
           const srcDay = document.getElementById("copySourceDay").value;
           const tgtProf = document.getElementById("copyTargetProfile").value;
@@ -4969,29 +5164,29 @@
         });
 
         document.getElementById("btnTestVoice").addEventListener("click", () => {
-          requireAdmin(() => {
-            if (!isSystemArmed) activateBellSystem();
-            triggerBellAnnouncement({
-              title: "Tes Pengaturan Suara",
-              chime: "airport",
-              text: `Tes suara bel otomatis ${state.schoolName}. Kecepatan dan kejernihan suara siap digunakan.`,
-              playMode: "chime_tts"
-            });
+          if (!isSystemArmed) activateBellSystem();
+          triggerBellAnnouncement({
+            title: "Tes Pengaturan Suara",
+            chime: "airport",
+            text: `Tes suara bel otomatis ${state.schoolName}. Kecepatan dan kejernihan suara siap digunakan.`,
+            playMode: "chime_tts"
           });
         });
 
-        // Export / Import / Reset
+        // Export / Import / Reset (dikunci PIN Admin sebagai lapisan pengaman kedua)
         document.getElementById("btnExportJson").addEventListener("click", () => {
-          const dataStr = JSON.stringify(state, null, 2);
-          const blob = new Blob([dataStr], { type: "application/json" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          const safeName = state.schoolName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-          a.href = url;
-          a.download = `jadwal-bel-${safeName}-${new Date().toISOString().slice(0, 10)}.json`;
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast("File cadangan jadwal (.JSON) berhasil diunduh.");
+          requireAdmin(() => {
+            const dataStr = JSON.stringify(state, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            const safeName = state.schoolName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+            a.href = url;
+            a.download = `jadwal-bel-${safeName}-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("File cadangan jadwal (.JSON) berhasil diunduh.");
+          });
         });
 
         document.getElementById("btnImportJson").addEventListener("click", () => {
@@ -5063,6 +5258,30 @@
 
       function applyStateToUI() {
         document.getElementById("schoolNameText").textContent = state.schoolName;
+        const footerName = document.getElementById("footerSchoolName");
+        if (footerName) footerName.textContent = state.schoolName;
+        const footerIds = document.getElementById("footerSchoolIds");
+        if (footerIds) {
+          const parts = [];
+          if (DEFAULT_NPSN) parts.push("NPSN " + DEFAULT_NPSN);
+          if (DEFAULT_NSS) parts.push("NSS " + DEFAULT_NSS);
+          footerIds.textContent = parts.join(" • ");
+        }
+        const logoImg = document.getElementById("schoolLogoImg");
+        const faviconEl = document.getElementById("schoolFavicon");
+        if (logoImg) {
+          if (DEFAULT_LOGO_URL) {
+            logoImg.src = DEFAULT_LOGO_URL;
+            logoImg.alt = "Logo " + state.schoolName;
+            logoImg.style.display = "";
+          } else {
+            logoImg.style.display = "none";
+          }
+        }
+        if (faviconEl && DEFAULT_LOGO_URL) {
+          faviconEl.href = DEFAULT_LOGO_URL;
+        }
+        document.title = `Bel Sekolah Otomatis & Pengumuman Suara - ${state.schoolName}`;
         document.getElementById("autoDayCheckbox").checked = state.autoDay;
 
         if (state.autoDay) {

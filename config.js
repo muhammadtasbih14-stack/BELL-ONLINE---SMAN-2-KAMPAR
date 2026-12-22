@@ -7,7 +7,7 @@
  * CARA UPLOAD KE GITHUB PAGES:
  * 1. Simpan file ini dengan nama persis: config.js
  * 2. Upload ke folder/root repository yang sama dengan file HTML utama
- *    (mis. index.html atau Aplikasi_Bel_Sekolah_Otomatis_SMAN_2_Kampar_v3_3.html)
+ *    (index.html)
  *    beserta file logo.png.
  * 3. Jika suatu saat Anda melakukan New Deployment di Google Apps Script dan
  *    mendapat URL /exec baru, cukup ubah nilai GAS_URL di bawah lalu commit
@@ -26,7 +26,7 @@ window.BEL_SEKOLAH_CONFIG = {
 
   // false = Admin tetap dapat menguji URL override sementara lewat menu Cloud & PIN
   // true  = Seluruh perangkat selalu dipaksa memakai GAS_URL di file config.js ini
-  FORCE_CONFIG_URL: false,
+  FORCE_CONFIG_URL: true,
 
   // Identitas sekolah bawaan (nama sekolah tetap disinkronkan dari Google Sheets)
   SCHOOL_NAME: "SMA NEGERI 2 KAMPAR",
@@ -45,6 +45,6 @@ window.BEL_SEKOLAH_CONFIG = {
   DEFAULT_THEME: "dark",
 
   // Batas ukuran file ringtone (MB) untuk sinkronisasi ke Google Drive
-  // Sesuaikan dengan MAX_RINGTONE_BYTES di Aplikasi_Bel_Sekolah_GAS_2.js (3.5 MB)
+  // Sesuaikan dengan MAX_RINGTONE_BYTES di Aplikasi_Bel_Sekolah_GAS.js (3.5 MB)
   MAX_CLOUD_RINGTONE_MB: 3.5
 };
